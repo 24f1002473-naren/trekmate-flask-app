@@ -1,0 +1,54 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}View Bookings{% endblock %}
+
+{% block admin_content %}
+
+<h2 class="mb-4">All Bookings</h2>
+
+{% if bookings %}
+
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+
+    <thead>
+        <tr>
+            <th>Trekker</th>
+            <th>Trek</th>
+            <th>Location</th>
+            <th>Booking Date</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for booking in bookings %}
+
+        <tr>
+            <td class="fw-semibold">{{ booking.user.name }}</td>
+            <td>{{ booking.trek.trek_name }}</td>
+            <td>{{ booking.trek.location }}</td>
+            <td>{{ booking.booking_date.strftime("%d-%b-%Y") }}</td>
+            <td>
+                <span class="badge-difficulty badge-status-open">{{ booking.status }}</span>
+            </td>
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <i class="bi bi-calendar-x"></i>
+    No bookings have been made yet.
+</div>
+
+{% endif %}
+
+{% endblock %}

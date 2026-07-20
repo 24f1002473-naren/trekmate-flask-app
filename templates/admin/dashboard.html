@@ -1,0 +1,154 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Admin Dashboard</h2>
+        <p class="text-muted mb-0">A bird's-eye view of TrekMate operations.</p>
+    </div>
+    {% if stats.pending_staff > 0 %}
+    <a href="{{ url_for('admin.pending_staff') }}" class="btn btn-warning btn-sm">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        {{ stats.pending_staff }} staff awaiting approval
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+
+    <div class="col-md-3 col-6">
+        <div class="stat-card tone-forest">
+            <i class="bi bi-map"></i>
+            <h2>{{ stats.treks }}</h2>
+            <div class="stat-label">Total Treks</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="stat-card tone-amber">
+            <i class="bi bi-people-fill"></i>
+            <h2>{{ stats.users }}</h2>
+            <div class="stat-label">Registered Trekkers</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="stat-card tone-slate">
+            <i class="bi bi-person-badge-fill"></i>
+            <h2>{{ stats.staff }}</h2>
+            <div class="stat-label">Active Staff</div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+        <div class="stat-card tone-plum">
+            <i class="bi bi-calendar-check-fill"></i>
+            <h2>{{ stats.bookings }}</h2>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Treks by Difficulty</h5>
+                <canvas id="difficultyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="mb-3">Treks by Status</h5>
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5 class="mb-3">Recent Bookings</h5>
+
+        {% if recent_bookings %}
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Trekker</th>
+                    <th>Trek</th>
+                    <th>Booked On</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in recent_bookings %}
+                <tr>
+                    <td>{{ booking.user.name }}</td>
+                    <td>{{ booking.trek.trek_name }}</td>
+                    <td>{{ booking.booking_date.strftime("%d-%b-%Y") }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0">No bookings have been made yet.</p>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const forestPalette = ["#256242", "#e0a458", "#c0392b", "#1a5fa8"];
+
+    new Chart(document.getElementById("difficultyChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Easy", "Moderate", "Hard"],
+            datasets: [{
+                data: [
+                    {{ difficulty_counts.Easy }},
+                    {{ difficulty_counts.Moderate }},
+                    {{ difficulty_counts.Hard }}
+                ],
+                backgroundColor: ["#2f9e58", "#e0a458", "#c0392b"],
+                borderWidth: 0
+            }]
+        },
+        options: { plugins: { legend: { position: "bottom" } } }
+    });
+
+    new Chart(document.getElementById("statusChart"), {
+        type: "bar",
+        data: {
+            labels: ["Open", "Closed", "Ongoing", "Completed"],
+            datasets: [{
+                label: "Treks",
+                data: [
+                    {{ status_counts.Open }},
+                    {{ status_counts.Closed }},
+                    {{ status_counts.Ongoing }},
+                    {{ status_counts.Completed }}
+                ],
+                backgroundColor: "#1b4d34",
+                borderRadius: 6
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+</script>
+{% endblock %}
