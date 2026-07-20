@@ -1,10 +1,8 @@
 # TrekMate
-
 A Flask-based web application for managing trekking expeditions, with
 separate experiences for trekkers, trek staff, and administrators.
 
 ## Roles
-
 - **Trekker (user):** Browse and search treks, view details, book a trek,
   manage bookings, and edit their profile.
 - **Trek Staff:** Register (pending admin approval), view assigned treks,
@@ -13,7 +11,6 @@ separate experiences for trekkers, trek staff, and administrators.
   staff to treks, and view booking and platform analytics.
 
 ## Highlights of this version
-
 - Simple forest-green/amber color theme with a landing-page hero
   section, trek cards with difficulty/status badges, and an analytics
   dashboard (Chart.js) for admins.
@@ -36,7 +33,6 @@ separate experiences for trekkers, trek staff, and administrators.
 - Custom 404 / 403 error pages.
 
 ## Getting started
-
 ```bash
 python -m venv venv
 source venv/bin/activate      # venv\Scripts\activate on Windows
