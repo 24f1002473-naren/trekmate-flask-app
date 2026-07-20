@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-1">Welcome, {{ current_user.name.split(" ")[0] }}</h2>
+<p class="text-muted mb-4">Here are the treks currently assigned to you.</p>
+
+{% if treks %}
+
+<div class="row g-4">
+
+    {% for trek in treks %}
+
+    <div class="col-lg-4 col-md-6">
+        <div class="card trek-card h-100">
+
+            <div class="trek-card-img trek-theme-{{ trek.difficulty|lower }} d-flex align-items-center justify-content-center">
+                <i class="bi bi-compass text-white fs-1"></i>
+            </div>
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1">{{ trek.trek_name }}</h5>
+                    <span class="badge-difficulty badge-status-{{ trek.status|lower }}">{{ trek.status }}</span>
+                </div>
+
+                <p class="text-muted mb-3">
+                    <i class="bi bi-geo-alt-fill"></i> {{ trek.location }}
+                </p>
+
+                <div class="trek-meta">
+                    <span class="trek-meta-item"><i class="bi bi-clock-fill"></i> {{ trek.duration }} Days</span>
+                    <span class="trek-meta-item"><i class="bi bi-people-fill"></i> {{ trek.slots }} slots left</span>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-white border-0 pt-0 d-flex gap-2">
+                <a href="{{ url_for('staff.update_status', trek_id=trek.id) }}" class="btn btn-primary flex-fill">
+                    <i class="bi bi-arrow-repeat"></i>
+                    Update Status
+                </a>
+                <a href="{{ url_for('staff.trek_participants', trek_id=trek.id) }}" class="btn btn-outline-primary flex-fill">
+                    <i class="bi bi-people"></i>
+                    Participants
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <i class="bi bi-clipboard-x"></i>
+    No treks assigned yet. Check back once the admin assigns you a trek.
+</div>
+
+{% endif %}
+
+{% endblock %}

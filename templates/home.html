@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<div class="tm-hero">
+    <div class="container">
+        <span class="tm-hero-badge">
+            <i class="bi bi-stars"></i>
+            Trusted by trekkers across the Himalayas
+        </span>
+        <h1>Plan, book and manage your next trekking adventure &mdash; all in one place.</h1>
+        <p class="lead">
+            TrekMate connects trekkers with curated expeditions, keeps trek
+            staff organized, and gives administrators full control over
+            treks, bookings and crew &mdash; from first click to summit.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-warning btn-lg">
+                <i class="bi bi-person-plus-fill"></i>
+                Join as a Trekker
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Sign In
+            </a>
+            <a href="{{ url_for('auth.staff_register') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-briefcase-fill"></i>
+                Register as Trek Staff
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="tm-stat-strip">
+    <div class="row text-center g-3">
+        <div class="col-6 col-md-3">
+            <div class="stat-num"><i class="bi bi-map"></i> {{ featured_treks|length }}+</div>
+            <div class="stat-label">Curated Treks</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num"><i class="bi bi-shield-check"></i></div>
+            <div class="stat-label">Verified Trek Staff</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num"><i class="bi bi-calendar-check"></i></div>
+            <div class="stat-label">Instant Booking</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-num"><i class="bi bi-headset"></i></div>
+            <div class="stat-label">Admin Oversight</div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <span class="section-eyebrow">Featured Expeditions</span>
+    <h2 class="mb-4">Where will you go next?</h2>
+
+    {% if featured_treks %}
+    <div class="row g-4">
+        {% for trek in featured_treks %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card trek-card h-100">
+                <div class="trek-card-img trek-theme-{{ trek.difficulty|lower }} d-flex align-items-center justify-content-center">
+                    <i class="bi bi-compass text-white fs-1"></i>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ trek.trek_name }}</h5>
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-geo-alt-fill"></i> {{ trek.location }}
+                    </p>
+                    <span class="badge-difficulty badge-{{ trek.difficulty|lower }}">
+                        {{ trek.difficulty }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-signpost-split"></i>
+        No treks published yet &mdash; check back soon!
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+            <i class="bi bi-compass"></i>
+            Sign in to see all treks
+        </a>
+    </div>
+</div>
+
+{% endblock %}

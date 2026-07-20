@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Treks{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+
+    <div>
+        <h2 class="mb-1">Welcome, {{ current_user.name.split(" ")[0] }}</h2>
+        <p class="text-muted mb-0">
+            Explore available trekking adventures and reserve your next journey.
+        </p>
+    </div>
+
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+
+            <div class="col-md-5">
+                <label class="form-label">Search</label>
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Trek name or location"
+                    value="{{ keyword }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="">Any</option>
+                    <option value="Easy" {% if difficulty=="Easy" %}selected{% endif %}>Easy</option>
+                    <option value="Moderate" {% if difficulty=="Moderate" %}selected{% endif %}>Moderate</option>
+                    <option value="Hard" {% if difficulty=="Hard" %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Max Price ($)</label>
+                <input
+                    type="number"
+                    name="max_price"
+                    class="form-control"
+                    min="0"
+                    placeholder="Any"
+                    value="{{ max_price }}">
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Filter
+                </button>
+            </div>
+
+        </form>
+
+        {% if keyword or difficulty or max_price %}
+        <div class="mt-2">
+            <a href="{{ url_for('dashboard') }}" class="small text-muted">
+                <i class="bi bi-x-circle"></i> Clear filters
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if treks %}
+
+<div class="row g-4">
+
+    {% for trek in treks %}
+
+    <div class="col-lg-4 col-md-6">
+
+        <div class="card trek-card h-100">
+
+            <div class="trek-card-img trek-theme-{{ trek.difficulty|lower }} d-flex align-items-center justify-content-center">
+                <i class="bi bi-compass text-white fs-1"></i>
+            </div>
+
+            <div class="card-body d-flex flex-column">
+
+                <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="card-title mb-1">{{ trek.trek_name }}</h5>
+                    <span class="badge-difficulty badge-{{ trek.difficulty|lower }}">
+                        {{ trek.difficulty }}
+                    </span>
+                </div>
+
+                <p class="text-muted mb-2">
+                    <i class="bi bi-geo-alt-fill"></i> {{ trek.location }}
+                </p>
+
+                <div class="trek-meta">
+                    <span class="trek-meta-item">
+                        <i class="bi bi-clock-fill"></i> {{ trek.duration }} Days
+                    </span>
+                    <span class="trek-meta-item">
+                        <i class="bi bi-people-fill"></i> {{ trek.slots }} left
+                    </span>
+                </div>
+
+                {% if trek.total_slots %}
+                <div class="slots-bar mb-3">
+                    <div class="slots-bar-fill" style="width:{{ trek.occupancy_percent }}%"></div>
+                </div>
+                {% endif %}
+
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <div class="trek-price">
+                        {% if trek.price %}
+                            ${{ "%.0f"|format(trek.price) }} <small>/person</small>
+                        {% else %}
+                            <small>Contact for price</small>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-white border-0 pt-0">
+
+                <div class="d-flex gap-2">
+
+                    <a href="{{ url_for('trek_detail', trek_id=trek.id) }}" class="btn btn-outline-primary flex-fill">
+                        Details
+                    </a>
+
+                    {% if trek.id in booked_trek_ids %}
+                    <button class="btn btn-secondary flex-fill" disabled>
+                        <i class="bi bi-check-circle"></i> Booked
+                    </button>
+                    {% elif trek.slots <= 0 %}
+                    <button class="btn btn-secondary flex-fill" disabled>
+                        Full
+                    </button>
+                    {% else %}
+                    <a href="{{ url_for('book_trek', trek_id=trek.id) }}" class="btn btn-primary flex-fill">
+                        <i class="bi bi-calendar-check"></i> Book
+                    </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <i class="bi bi-signpost-split"></i>
+    No treks match your search right now.
+</div>
+
+{% endif %}
+
+{% endblock %}

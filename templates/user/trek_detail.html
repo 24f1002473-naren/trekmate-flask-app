@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trek.trek_name }}{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('dashboard') }}" class="text-muted small mb-3 d-inline-block">
+    <i class="bi bi-arrow-left"></i> Back to all treks
+</a>
+
+<div class="row g-4">
+
+    <div class="col-lg-7">
+
+        <div class="card overflow-hidden">
+            <div class="trek-card-img trek-theme-{{ trek.difficulty|lower }} d-flex align-items-center justify-content-center" style="height:280px;">
+                <i class="bi bi-compass text-white" style="font-size:3rem;"></i>
+            </div>
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <h2 class="mb-1">{{ trek.trek_name }}</h2>
+                    <span class="badge-difficulty badge-{{ trek.difficulty|lower }}">{{ trek.difficulty }}</span>
+                </div>
+
+                <p class="text-muted mb-4">
+                    <i class="bi bi-geo-alt-fill"></i> {{ trek.location }}
+                </p>
+
+                {% if trek.description %}
+                <h5>About this trek</h5>
+                <p>{{ trek.description }}</p>
+                {% else %}
+                <p class="text-muted">No description has been added for this trek yet.</p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-5">
+
+        <div class="card">
+            <div class="card-body">
+
+                <div class="trek-price mb-3">
+                    {% if trek.price %}
+                        ${{ "%.0f"|format(trek.price) }} <small>/person</small>
+                    {% else %}
+                        <small>Contact for price</small>
+                    {% endif %}
+                </div>
+
+                <ul class="list-unstyled mb-4">
+                    <li class="mb-2"><i class="bi bi-clock-fill text-warning"></i> {{ trek.duration }} days</li>
+                    <li class="mb-2"><i class="bi bi-people-fill text-info"></i> {{ trek.slots }} slots remaining
+                        {% if trek.total_slots %} of {{ trek.total_slots }}{% endif %}</li>
+                    {% if trek.start_date %}
+                    <li class="mb-2"><i class="bi bi-calendar-event text-success"></i>
+                        Starts {{ trek.start_date.strftime("%d %b %Y") }}
+                        {% if trek.end_date %} &mdash; {{ trek.end_date.strftime("%d %b %Y") }}{% endif %}
+                    </li>
+                    {% endif %}
+                    <li class="mb-2"><i class="bi bi-flag-fill text-secondary"></i> Status: {{ trek.status }}</li>
+                    {% if trek.staff %}
+                    <li><i class="bi bi-person-badge-fill text-primary"></i> Guide: {{ trek.staff.name }}</li>
+                    {% endif %}
+                </ul>
+
+                {% if trek.total_slots %}
+                <div class="slots-bar mb-4">
+                    <div class="slots-bar-fill" style="width:{{ trek.occupancy_percent }}%"></div>
+                </div>
+                {% endif %}
+
+                {% if already_booked %}
+                <button class="btn btn-secondary w-100" disabled>
+                    <i class="bi bi-check-circle"></i> Already Booked
+                </button>
+                {% elif trek.slots <= 0 %}
+                <button class="btn btn-secondary w-100" disabled>Fully Booked</button>
+                {% else %}
+                <a href="{{ url_for('book_trek', trek_id=trek.id) }}" class="btn btn-primary w-100">
+                    <i class="bi bi-calendar-check"></i> Book This Trek
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

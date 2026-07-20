@@ -1,0 +1,91 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Manage Staff{% endblock %}
+
+{% block admin_content %}
+
+<h2 class="mb-3">Manage Trek Staff</h2>
+
+<form method="GET" class="row g-2 mb-4">
+    <div class="col-sm-8 col-md-5">
+        <input type="text" name="q" class="form-control" value="{{ keyword or '' }}"
+               placeholder="Search by name, ID, or email">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-search"></i> Search
+        </button>
+        {% if keyword %}
+        <a href="{{ url_for('admin.manage_staff') }}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if staff_members %}
+
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Approval</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for staff in staff_members %}
+
+        <tr>
+            <td class="text-muted">#{{ staff.id }}</td>
+            <td class="fw-semibold">{{ staff.name }}</td>
+            <td>{{ staff.email }}</td>
+            <td>
+                {% if staff.approved %}
+                <span class="badge-difficulty badge-status-open">Approved</span>
+                {% else %}
+                <span class="badge-difficulty badge-moderate">Pending</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if staff.blacklisted %}
+                <span class="badge-difficulty badge-hard">Blacklisted</span>
+                {% else %}
+                <span class="badge-difficulty badge-status-open">Active</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('admin.toggle_blacklist_staff', staff_id=staff.id) }}"
+                   class="btn btn-sm {{ 'btn-outline-success' if staff.blacklisted else 'btn-outline-danger' }}"
+                   onclick="return confirm('{{ 'Reinstate this staff member?' if staff.blacklisted else 'Blacklist this staff member? They will be unable to log in.' }}')">
+                    {{ 'Reinstate' if staff.blacklisted else 'Blacklist' }}
+                </a>
+            </td>
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <i class="bi bi-people"></i>
+    {% if keyword %}
+    No staff found matching "{{ keyword }}".
+    {% else %}
+    No trek staff have registered yet.
+    {% endif %}
+</div>
+
+{% endif %}
+
+{% endblock %}
