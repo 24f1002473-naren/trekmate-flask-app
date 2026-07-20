@@ -1,4 +1,4 @@
-# TrekMate — Trekking Management Application
+# TrekMate
 
 A Flask-based web application for managing trekking expeditions, with
 separate experiences for trekkers, trek staff, and administrators.
