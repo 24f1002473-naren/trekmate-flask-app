@@ -242,6 +242,5 @@ def not_found(_error):
 def forbidden(_error):
     return render_template("errors/403.html"), 403
 
-
 if __name__ == "__main__":
     app.run(debug=True)
