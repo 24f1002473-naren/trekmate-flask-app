@@ -14,7 +14,6 @@ auth = Blueprint("auth", __name__)
 def register():
 
     if request.method == "POST":
-
         name = request.form["name"]
         email = request.form["email"]
         password = request.form["password"]
