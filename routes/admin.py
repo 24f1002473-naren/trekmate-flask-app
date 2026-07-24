@@ -298,7 +298,6 @@ def manage_users():
                     User.email.ilike(like_pattern),
                 )
             )
-
     users = query.order_by(User.id.desc()).all()
 
     return render_template(
