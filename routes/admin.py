@@ -306,7 +306,6 @@ def manage_users():
         keyword=keyword,
     )
 
-
 @admin_bp.route("/admin/users/<int:user_id>/toggle-blacklist")
 @login_required
 def toggle_blacklist_user(user_id):
